@@ -259,7 +259,15 @@ CSS = """
 :root{
   --bg:#f2f5f7;--panel:#ffffff;--ink:#22303a;--muted:#5d7784;--line:#d5dfe5;
   --accent:#285b78;--accent2:#17324d;--hot:#b8442a;--ok:#3d7a55;
-  --side:#f7f9fb;--hover:#e8eef2;--sel:#dce8f0;
+  --side:#f7f9fb;--hover:#e8eef2;--sel:#dce8f0;--priink:#fff;
+  color-scheme:light;
+}
+/* 深色主題：數值與首頁（index.html）的深色風格相近；預設淺色，按鈕切換後存在 books.theme */
+:root[data-theme="dark"]{
+  --bg:#15181d;--panel:#1c2128;--ink:#e3e8ec;--muted:#9aa8b3;--line:#303a45;
+  --accent:#6fb3d9;--accent2:#9cc9e3;--hot:#f0937a;--ok:#6fcf97;
+  --side:#181c22;--hover:#262d36;--sel:#2b3a48;--priink:#0f1a22;
+  color-scheme:dark;
 }
 *{box-sizing:border-box}
 html,body{height:100%}
@@ -278,7 +286,7 @@ body{margin:0;background:var(--bg);color:var(--ink);
   padding:5px 10px;font:inherit;font-size:12.5px;cursor:pointer;white-space:nowrap}
 .btn:hover{background:var(--hover)}
 .btn:disabled{opacity:.4;cursor:not-allowed}
-.btn.pri{background:var(--accent);color:#fff;border-color:var(--accent)}
+.btn.pri{background:var(--accent);color:var(--priink);border-color:var(--accent)}
 .btn.pri:hover{filter:brightness(1.1)}
 #zl{font-size:11.5px;color:var(--muted);min-width:38px;text-align:center}
 
@@ -643,6 +651,24 @@ function init(){
   window.addEventListener('hashchange', openFromHash);
 }
 document.addEventListener('DOMContentLoaded', init);
+
+/* ---------- 深色／淺色（與首頁共用 books.theme；預設淺色） ---------- */
+(function(){
+  var btn = document.getElementById('theme');
+  function cur(){ return document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'light'; }
+  function paint(){
+    var dark = cur() === 'dark';
+    btn.textContent = dark ? '☀️ 淺色' : '🌙 深色';
+    btn.title = dark ? '切換成淺色模式' : '切換成深色模式';
+  }
+  btn.addEventListener('click', function(){
+    var next = cur() === 'dark' ? 'light' : 'dark';
+    document.documentElement.setAttribute('data-theme', next);
+    try { localStorage.setItem('books.theme', next); } catch(e){}
+    paint();
+  });
+  paint();
+})();
 """
 
 BODY = """<div id="top">
@@ -652,6 +678,7 @@ BODY = """<div id="top">
   <button class="btn" id="fsDn" title="縮小右邊預覽欄">A−</button>
   <span id="zl">100%</span>
   <button class="btn" id="fsUp" title="放大右邊預覽欄">A+</button>
+  <button class="btn" id="theme" title="切換深色／淺色模式"></button>
 </div>
 
 <div id="main">
@@ -678,6 +705,9 @@ def build():
            '<meta charset="UTF-8">',
            '<meta name="viewport" content="width=device-width,initial-scale=1.0">',
            '<title>Liu的檔案樹</title>',
+           # 繪製前先套用已儲存的主題，避免載入時閃一下預設色；與 index.html 共用 books.theme
+           "<script>try{var t=localStorage.getItem('books.theme');"
+           "if(t==='light'||t==='dark')document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>",
            '<style>%s</style>' % CSS, '</head>', '<body>', BODY,
            '<script>%s</script>' % js, '</body>', '</html>']
 
