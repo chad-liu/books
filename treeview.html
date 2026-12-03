@@ -112,6 +112,7 @@ iframe{border:0;width:100%;height:100%;background:#fff}
   <span id="zl">100%</span>
   <button class="btn" id="fsUp" title="放大右邊預覽欄">A+</button>
   <button class="btn" id="theme" title="切換深色／淺色模式"></button>
+  <button class="btn" id="pgInv" style="display:none" title="深色模式下，把淺色的預覽頁面反色（本來就是深色的頁面不會處理）"></button>
 </div>
 
 <div id="main">
@@ -157,6 +158,47 @@ function applyZoom(){
 function setZoom(z){
   zoom = Math.max(0.5, Math.min(2.5, Math.round(z*10)/10));
   LS('zoom', zoom); applyZoom();
+}
+
+/* ---------- 深色模式下的預覽內容 ----------
+   這一千多個頁面都是各自寫死顏色的獨立頁面，沒辦法換一組變數就變深色，所以用「整頁反色」：
+   html 套 invert + hue-rotate(180deg)（亮暗反轉、色相轉回來），圖片／影片再反一次還原。
+   本來就是深色設計的頁面（底色或字色判斷為深色）不處理，免得反成淺色。
+   做法跟縮放一樣是載入後對同源 iframe 注入樣式；file:// 之下取不到內容就不處理。 */
+var invOn = LS('invert') !== false;
+var INV = 'invert(1) hue-rotate(180deg)';
+var INV_CSS = 'html{filter:' + INV + '}' +
+  'img,video,picture,canvas,svg image,iframe,embed,object{filter:' + INV + '}' +
+  '#lb{filter:' + INV + '}#lb img{filter:none}';      // 孟子版型的點圖放大層：遮罩要維持暗、圖片只反一次
+function rgbLum(c){
+  var m = (c || '').match(/[\d.]+/g) || [];
+  if (m.length > 3 && +m[3] === 0) return null;      // 全透明
+  var f = function(v){ v = (+v)/255; return v <= 0.03928 ? v/12.92 : Math.pow((v+0.055)/1.055, 2.4); };
+  return 0.2126*f(m[0]) + 0.7152*f(m[1]) + 0.0722*f(m[2]);
+}
+function isDarkPage(d){
+  var w = d.defaultView, b = d.body || d.documentElement;
+  var L = rgbLum(w.getComputedStyle(b).backgroundColor);
+  if (L === null) L = rgbLum(w.getComputedStyle(d.documentElement).backgroundColor);
+  if (L !== null) return L < 0.25;
+  var T = rgbLum(w.getComputedStyle(b).color);        // 底色沒寫（漸層或預設白）：看字色，字很亮代表是深色設計
+  return T !== null && T > 0.6;
+}
+function applyPageTheme(){
+  var dark = document.documentElement.getAttribute('data-theme') === 'dark';
+  var btn = $('#pgInv');
+  btn.style.display = (dark && zoomOK) ? '' : 'none';
+  btn.textContent = '預覽反色：' + (invOn ? '開' : '關');
+  try{
+    var d = $('#view').contentDocument;
+    if (!d || !d.documentElement) return;
+    var st = d.getElementById('tv-dark');
+    var want = dark && invOn && !isDarkPage(d);
+    if (want && !st) {
+      st = d.createElement('style'); st.id = 'tv-dark'; st.textContent = INV_CSS;
+      (d.head || d.documentElement).appendChild(st);
+    } else if (!want && st) { st.remove(); }
+  }catch(e){}
 }
 
 /* ---------- 樹狀選單 ---------- */
@@ -392,7 +434,9 @@ function init(){
   $('#q').oninput = search;
   $('#fsUp').onclick = function(){ setZoom(zoom + 0.1); };
   $('#fsDn').onclick = function(){ setZoom(zoom - 0.1); };
-  $('#view').onload = applyZoom;      // 換檔／換分頁後要重新套用
+  $('#view').onload = function(){ applyZoom(); applyPageTheme(); };   // 換檔／換分頁後要重新套用
+  $('#pgInv').onclick = function(){ invOn = !invOn; LS('invert', invOn); applyPageTheme(); };
+  applyPageTheme();
   $('#tog').onclick = function(){ $('#side').classList.toggle('hide'); };
 
   // 左欄寬度可拖曳
@@ -439,6 +483,7 @@ document.addEventListener('DOMContentLoaded', init);
     document.documentElement.setAttribute('data-theme', next);
     try { localStorage.setItem('books.theme', next); } catch(e){}
     paint();
+    applyPageTheme();        // 右邊預覽內容也跟著切換
   });
   paint();
 })();
