@@ -515,7 +515,7 @@ document.querySelectorAll('figure[data-wiki]').forEach(function(fg){
        c.innerHTML=cap+'｜<a href="'+d.content_urls.desktop.page+'" target="_blank" rel="noopener">圖片來源：Wikipedia／Wikimedia Commons</a>';
        fg.appendChild(c);fg.style.display='block';
      };
-     img.src=s.replace(/\/\d+px-/,'/800px-');
+     var tried=0;img.onerror=function(){if(!tried){tried=1;img.src=s;}};img.src=s.replace(/\/\d+px-/,'/500px-');
    }).catch(function(){});
 });
 </script>
