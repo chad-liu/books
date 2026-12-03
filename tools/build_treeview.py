@@ -257,7 +257,7 @@ def collect():
 
 CSS = """
 :root{
-  --bg:#f2f5f7;--panel:#ffffff;--ink:#22303a;--muted:#5d7784;--line:#d5dfe5;
+  --bg:#f2f5f7;--panel:#ffffff;--ink:#22303a;--muted:#506a78;--line:#d5dfe5;
   --accent:#285b78;--accent2:#17324d;--hot:#b8442a;--ok:#3d7a55;
   --side:#f7f9fb;--hover:#e8eef2;--sel:#dce8f0;--priink:#fff;
   color-scheme:light;
