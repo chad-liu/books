@@ -826,6 +826,14 @@ def prune_manifest(manifest):
 
 # ---------------------------------------------------------------- 首頁
 
+# 首頁的瀏覽器分頁圖示：圓角方塊＋打開的書，配色同首頁（深藍底、金色）。
+# 內嵌成 data URI，file:// 開啟也看得到
+INDEX_FAVICON = ("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E"
+                 "%3Crect width='64' height='64' rx='12' fill='%230f3460'/%3E"
+                 "%3Cpath fill='%23c9a94f' d='M8 14C16 10 25 11 30 16V52C25 48 16 47 8 50z"
+                 "M56 14C48 10 39 11 34 16V52C39 48 48 47 56 50z'/%3E%3C/svg%3E")
+
+
 INDEX_CSS = """*{box-sizing:border-box;margin:0;padding:0}
 body{background:#1a1a2e;color:#e8d5b7;font-family:"Noto Serif TC","Microsoft JhengHei",serif;
 line-height:1.7;padding-bottom:60px}
@@ -1064,7 +1072,9 @@ def build_index(manifest):
 
     out = ['<!DOCTYPE html>', '<html lang="zh-TW">', '<head>', '<meta charset="UTF-8">',
            '<meta name="viewport" content="width=device-width,initial-scale=1.0">',
-           '<title>Liu的雲端書庫</title>', '<style>', INDEX_CSS, '</style>',
+           '<title>Liu的雲端書庫</title>',
+           '<link rel="icon" type="image/svg+xml" href="%s">' % INDEX_FAVICON,
+           '<style>', INDEX_CSS, '</style>',
            '</head>', '<body>', '<header>', '<h1>Liu的雲端書庫</h1>',
            '<div class="sub">%d 個類別 · %d 本書 · %d 個閱讀器檔 · 點書名直接開始讀</div>'
            % (len(cards), total_books, total_files),
