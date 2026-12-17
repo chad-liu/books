@@ -740,6 +740,14 @@ BODY = """<div id="top">
 </div>"""
 
 
+# 瀏覽器分頁圖示：樣式比照 app/markdown-editor.html（圓角方塊＋白色圖形），
+# 圖形是樹狀結構、底色用本頁的主色。內嵌成 data URI，file:// 開啟也看得到
+FAVICON = ("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E"
+           "%3Crect width='64' height='64' rx='12' fill='%23285b78'/%3E"
+           "%3Cpath fill='%23fff' d='M10 9h24v12H10zM15 21h5v11h11v5H20v10h11v5H15z"
+           "M31 28h23v13H31zM31 43h23v13H31z'/%3E%3C/svg%3E")
+
+
 def build():
     tree, orphans = collect()
     total = sum(f['total'] for f in tree)
@@ -750,6 +758,7 @@ def build():
            '<meta charset="UTF-8">',
            '<meta name="viewport" content="width=device-width,initial-scale=1.0">',
            '<title>Liu的檔案樹</title>',
+           '<link rel="icon" type="image/svg+xml" href="%s">' % FAVICON,
            # 繪製前先套用已儲存的主題，避免載入時閃一下預設色；與 index.html 共用 books.theme
            "<script>try{var t=localStorage.getItem('books.theme');"
            "if(t==='light'||t==='dark')document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>",
