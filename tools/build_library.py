@@ -874,6 +874,8 @@ li:hover .rd{opacity:.6}
 .rd:hover,li.on .rd.r,li.wn .rd.w{opacity:1;filter:none}
 li.wn > a{color:#8fcfae}
 li.on > a{color:#d8c187}
+.picks{display:flex;gap:28px;flex-wrap:wrap;align-items:flex-start}
+.picks section{flex:1 1 300px;min-width:0}
 #reading .card{border-color:#c9a94f}
 #want .card{border-color:#6fae8b}
 li a:hover{background:#1e3a5f;color:#c9a94f}
@@ -1110,12 +1112,14 @@ def build_index(manifest):
     out += ['<input id="q" type="search" placeholder="搜尋書名、作者或資料夾…（按 / 快速聚焦）" autocomplete="off">',
             '<span class="hint">Esc 清除</span>', '</div>', '</header>', '<main>',
             # 內容由首頁的 JS 依 localStorage 填入
+            '<div class="picks">',
             '<section id="reading" class="pick" hidden><h2>📖 正在讀<span class="n" id="reading-n"></span></h2>',
             '<div class="grid"><article class="card" data-name="正在讀"><ul id="reading-list"></ul>'
             '</article></div></section>',
             '<section id="want" class="pick" hidden><h2>🔖 想要讀<span class="n" id="want-n"></span></h2>',
             '<div class="grid"><article class="card" data-name="想要讀"><ul id="want-list"></ul>'
-            '</article></div></section>']
+            '</article></div></section>',
+            '</div>']
 
     for i, cat in enumerate(ordered):
         folders = cards[cat]
