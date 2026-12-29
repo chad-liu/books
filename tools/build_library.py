@@ -871,9 +871,11 @@ li a{color:#b8c5d6;text-decoration:none;display:block;flex:1;padding:2px 4px;bor
 .rd{background:none;border:none;cursor:pointer;font-size:.85rem;padding:2px 4px;
 border-radius:4px;opacity:.18;filter:grayscale(1)}
 li:hover .rd{opacity:.6}
-.rd:hover,li.on .rd{opacity:1;filter:none}
+.rd:hover,li.on .rd.r,li.wn .rd.w{opacity:1;filter:none}
+li.wn > a{color:#8fcfae}
 li.on > a{color:#d8c187}
 #reading .card{border-color:#c9a94f}
+#want .card{border-color:#6fae8b}
 li a:hover{background:#1e3a5f;color:#c9a94f}
 li.set a{color:#d8c187}
 .shelves{margin:-4px 0 8px}
@@ -951,57 +953,73 @@ function gotoBook() {
 window.addEventListener('load', gotoBook);
 window.addEventListener('hashchange', gotoBook);
 
-// 「正在讀」：每本書右側的 📖 切換，清單只存書的連結在這台瀏覽器的 localStorage，
-// 所以重建首頁不會遺失；書被改名或下架、連結對不上的就不顯示
-var RKEY = 'library-reading';
-var reading = [];
-try { reading = JSON.parse(localStorage.getItem(RKEY)) || []; } catch (e) {}
-var bookLis = document.querySelectorAll('main section:not(#reading) li');
+// 「正在讀」「想要讀」：每本書右側的 📖／🔖 切換，清單只存書的連結在這台瀏覽器的
+// localStorage，所以重建首頁不會遺失；書被改名或下架、連結對不上的就不顯示。
+// 兩份清單各自獨立，同一本書可以同時在兩邊。
+var LISTS = [
+  {id: 'reading', key: 'library-reading', icon: '📖', name: '正在讀', cls: 'r', on: 'on', items: []},
+  {id: 'want', key: 'library-want', icon: '🔖', name: '想要讀', cls: 'w', on: 'wn', items: []}
+];
+LISTS.forEach(function (L) {
+  try { L.items = JSON.parse(localStorage.getItem(L.key)) || []; } catch (e) {}
+});
+var bookLis = document.querySelectorAll('main section:not(.pick) li');
 
 bookLis.forEach(function (li) {
-  var b = document.createElement('button');
-  b.type = 'button';
-  b.className = 'rd';
-  b.textContent = '📖';
-  li.appendChild(b);
+  LISTS.forEach(function (L) {
+    var b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'rd ' + L.cls;
+    b.textContent = L.icon;
+    li.appendChild(b);
+  });
 });
 
-function renderReading() {
+function renderLists() {
   var byHref = {};
   bookLis.forEach(function (li) {
-    var h = li.querySelector('a').getAttribute('href');
-    var on = reading.indexOf(h) >= 0;
-    byHref[h] = li;
-    li.classList.toggle('on', on);
-    li.querySelector('.rd').title = on ? '移出正在讀' : '加入正在讀';
+    byHref[li.querySelector('a').getAttribute('href')] = li;
   });
-  var shown = reading.filter(function (h) { return byHref[h]; });
-  var ul = document.getElementById('reading-list');
-  ul.innerHTML = '';
-  shown.forEach(function (h) {
-    var li = byHref[h].cloneNode(true);
-    li.removeAttribute('id');
-    li.classList.remove('jump-target', 'fade');
-    ul.appendChild(li);
+  // 先把每本書的狀態與提示文字全部更新完，再複製進清單，複製出來的按鈕才不會是舊狀態
+  LISTS.forEach(function (L) {
+    bookLis.forEach(function (li) {
+      var h = li.querySelector('a').getAttribute('href');
+      var on = L.items.indexOf(h) >= 0;
+      li.classList.toggle(L.on, on);
+      var btn = li.querySelector('.rd.' + L.cls);
+      btn.title = (on ? '移出' : '加入') + L.name;
+    });
   });
-  document.getElementById('reading').hidden = !shown.length;
-  document.getElementById('reading-n').textContent = shown.length + ' 本';
-  var opt = cat.querySelector('option[value="reading"]');
-  opt.textContent = '📖 正在讀（' + shown.length + ' 本）';
-  opt.disabled = !shown.length;
+  LISTS.forEach(function (L) {
+    var shown = L.items.filter(function (h) { return byHref[h]; });
+    var ul = document.getElementById(L.id + '-list');
+    ul.innerHTML = '';
+    shown.forEach(function (h) {
+      var li = byHref[h].cloneNode(true);
+      li.removeAttribute('id');
+      li.classList.remove('jump-target', 'fade');
+      ul.appendChild(li);
+    });
+    document.getElementById(L.id).hidden = !shown.length;
+    document.getElementById(L.id + '-n').textContent = shown.length + ' 本';
+    var opt = cat.querySelector('option[value="' + L.id + '"]');
+    opt.textContent = L.icon + ' ' + L.name + '（' + shown.length + ' 本）';
+    opt.disabled = !shown.length;
+  });
   if (q.value.trim()) run();
 }
 
 document.querySelector('main').addEventListener('click', function (e) {
-  var b = e.target.closest('.rd');
-  if (!b) return;
-  var h = b.parentNode.querySelector('a').getAttribute('href');
-  var i = reading.indexOf(h);
-  if (i >= 0) reading.splice(i, 1); else reading.unshift(h);
-  try { localStorage.setItem(RKEY, JSON.stringify(reading)); } catch (e) {}
-  renderReading();
+  var btn = e.target.closest('.rd');
+  if (!btn) return;
+  var L = LISTS.filter(function (x) { return btn.classList.contains(x.cls); })[0];
+  var h = btn.parentNode.querySelector('a').getAttribute('href');
+  var i = L.items.indexOf(h);
+  if (i >= 0) L.items.splice(i, 1); else L.items.unshift(h);
+  try { localStorage.setItem(L.key, JSON.stringify(L.items)); } catch (e) {}
+  renderLists();
 });
-renderReading();
+renderLists();
 </script>"""
 
 
@@ -1082,7 +1100,8 @@ def build_index(manifest):
 
     ordered = sorted(cards, key=cat_key)
     out.append('<select id="cat"><option value="">📚 跳到類別…</option>'
-               '<option value="reading">📖 正在讀</option>')
+               '<option value="reading">📖 正在讀</option>'
+               '<option value="want">🔖 想要讀</option>')
     for i, c in enumerate(ordered):
         n = sum(len(x['entries']) for x in cards[c].values())
         out.append('<option value="sec-%d">%s（%d 本）</option>' % (i, escape(c), n))
@@ -1091,8 +1110,11 @@ def build_index(manifest):
     out += ['<input id="q" type="search" placeholder="搜尋書名、作者或資料夾…（按 / 快速聚焦）" autocomplete="off">',
             '<span class="hint">Esc 清除</span>', '</div>', '</header>', '<main>',
             # 內容由首頁的 JS 依 localStorage 填入
-            '<section id="reading" hidden><h2>📖 正在讀<span class="n" id="reading-n"></span></h2>',
+            '<section id="reading" class="pick" hidden><h2>📖 正在讀<span class="n" id="reading-n"></span></h2>',
             '<div class="grid"><article class="card" data-name="正在讀"><ul id="reading-list"></ul>'
+            '</article></div></section>',
+            '<section id="want" class="pick" hidden><h2>🔖 想要讀<span class="n" id="want-n"></span></h2>',
+            '<div class="grid"><article class="card" data-name="想要讀"><ul id="want-list"></ul>'
             '</article></div></section>']
 
     for i, cat in enumerate(ordered):
