@@ -278,8 +278,61 @@ footer .k{
   main{grid-template-columns:1fr;}
   .snip-code pre{white-space:pre-wrap; word-break:break-word;}
 }
+
+/* ================= 兩欄版面：左欄放標題／搜尋／分類／說明，右欄只放內容 ================= */
+.layout{display:flex; align-items:flex-start;}
+.side{
+  flex:0 0 200px; position:sticky; top:0;
+  height:100vh; height:100dvh; overflow-y:auto;
+  display:flex; flex-direction:column; gap:12px;
+  padding:12px 12px 14px; border-right:1px solid var(--line);
+}
+.content{flex:1; min-width:0;}
+header.top{position:static; background:none; backdrop-filter:none; border-bottom:none;}
+.top-inner{max-width:none; padding:0;}
+.brand-row{display:block;}
+.brand{display:flex; flex-direction:column; align-items:flex-start; gap:6px;}
+.brand h1{font-size:1.05rem; line-height:1.35;}
+.brand .glyph{font-size:.85rem; padding:2px 7px;}
+.brand-sub{font-size:.74rem;}
+.stat-line{display:block; margin-top:6px; font-size:.7rem; white-space:normal;}
+.controls{max-width:none; padding:0; margin-top:12px; flex-direction:column; align-items:stretch;}
+.search-wrap{flex:none; min-width:0;}
+.search-wrap svg{left:10px; width:14px; height:14px;}
+#search{padding:7px 8px 7px 30px; border-radius:8px; font-size:.8rem;}
+.chip-nav{flex-direction:column; gap:4px;}
+.chip{font-size:.78rem; text-align:left; white-space:normal; padding:5px 10px; border-radius:7px;}
+footer{max-width:none; margin:auto 0 0; padding:0; text-align:left; font-size:.7rem;}
+footer .k{padding:0 4px;}
+.empty-state{max-width:none;}
+section.cat{margin:0 0 10px; border-radius:10px; scroll-margin-top:10px;}
+.cat-head{padding:6px 10px; gap:8px;}
+.cat-head h2{font-size:.86rem;}
+.tag{font-size:.64rem; padding:0 5px;}
+@media (max-width:640px){
+  .layout{display:block;}
+  .side{position:static; height:auto; border-right:none; border-bottom:1px solid var(--line);}
+  .chip-nav{flex-direction:row; flex-wrap:wrap;}
+  footer{margin-top:0;}
+}
+
+main{max-width:none; margin:0; display:block; padding:10px; columns:310px; column-gap:10px;}
+/* 分類多，按鈕改成一行排多個，左欄才不用捲動 */
+.chip-nav{flex-direction:row; flex-wrap:wrap;}
+.chip{font-size:.74rem; padding:3px 8px;}
+.snip-row{padding:6px 8px 7px; break-inside:avoid;}
+.snip-code{margin-bottom:3px;}
+.snip-code pre{
+  padding:6px 26px 6px 8px; border-radius:6px; font-size:.73rem; line-height:1.45;
+  white-space:pre-wrap; overflow-wrap:anywhere;
+}
+.snip-desc{font-size:.74rem; line-height:1.4;}
+.copy-btn{top:4px; right:4px; width:20px; height:20px; border-radius:5px; padding:0;}
+.copy-btn svg{width:11px; height:11px;}
 </style>
 
+<div class="layout">
+<aside class="side">
 <header class="top">
   <div class="top-inner">
     <div class="brand-row">
@@ -296,19 +349,26 @@ footer .k{
   <div class="controls">
     <div class="search-wrap">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"></circle><path d="m21 21-4.3-4.3"></path></svg>
-      <input id="search" type="text" placeholder="搜尋語法或關鍵字，如 interface、泛型、Omit…" autocomplete="off">
+      <input id="search" type="text" placeholder="搜尋語法或關鍵字…" autocomplete="off">
     </div>
     <nav class="chip-nav" id="chip-nav"></nav>
   </div>
 </header>
 
+<footer>
+  按一下程式碼區塊右上角圖示可複製到剪貼簿 · 語法以 TypeScript 5.x 為準，實際行為請依專案 tsconfig 的嚴格模式設定調整
+</footer>
+</aside>
+
+<div class="content">
+
 <main id="main"></main>
 
 <p class="empty-state" id="empty-state">沒有符合「<span id="empty-term"></span>」的語法。</p>
 
-<footer>
-  按一下程式碼區塊右上角圖示可複製到剪貼簿 · 語法以 TypeScript 5.x 為準，實際行為請依專案 tsconfig 的嚴格模式設定調整
-</footer>
+
+</div>
+</div>
 
 <script>
 function escHtml(s){
