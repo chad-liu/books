@@ -10,3 +10,4 @@ Claude Code 指令速查
 Markdown語法速查
 TypeScript語法速查
 Python指令速查
+Windows 和 Mac 常用的快速鍵

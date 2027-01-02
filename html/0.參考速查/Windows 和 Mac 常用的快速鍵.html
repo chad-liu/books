@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Windows 和 Mac 常用的快速鍵</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Sans+TC:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap');
+
+:root{
+  --paper:#F5F6F8;
+  --surface:#FFFFFF;
+  --surface-2:#EEF0F3;
+  --ink:#14171F;
+  --ink-2:#565D6D;
+  --ink-3:#666D7E;
+  --line:#DFE2E8;
+  --line-soft:#EAECF0;
+  --accent:#2B5F5A;
+  --accent-ink:#FFFFFF;
+  --accent-soft:#DEEAE7;
+  color-scheme: light;
+}
+
+@media (prefers-color-scheme: dark){
+  :root{
+    --paper:#0E1015;
+    --surface:#161922;
+    --surface-2:#1D212C;
+    --ink:#EDEFF4;
+    --ink-2:#A6ACBC;
+    --ink-3:#8D93A6;
+    --line:#2B2F3B;
+    --line-soft:#232733;
+    --accent:#6FBFB2;
+    --accent-ink:#0E1015;
+    --accent-soft:#1B3330;
+    color-scheme: dark;
+  }
+}
+
+*{box-sizing:border-box;}
+body{
+  margin:0;
+  background:var(--paper);
+  color:var(--ink);
+  font-family:"IBM Plex Sans TC","IBM Plex Sans",-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+  line-height:1.5;
+  -webkit-font-smoothing:antialiased;
+}
+
+/* ---------- 兩欄版面：左欄放標題／搜尋／分類／說明，右欄只放內容 ---------- */
+.layout{display:flex; align-items:flex-start;}
+.side{
+  flex:0 0 200px; position:sticky; top:0;
+  height:100vh; height:100dvh; overflow-y:auto;
+  display:flex; flex-direction:column; gap:12px;
+  padding:12px 12px 14px; border-right:1px solid var(--line);
+}
+.content{flex:1; min-width:0;}
+
+.glyph{
+  display:inline-block;
+  font-family:"IBM Plex Mono",Consolas,monospace; font-weight:600; font-size:.85rem;
+  color:var(--accent-ink); background:var(--accent);
+  padding:2px 7px; border-radius:6px;
+}
+h1{font-size:1.05rem; line-height:1.35; margin:6px 0 0;}
+.brand-sub{font-size:.74rem; color:var(--ink-2); margin:2px 0 0;}
+.stat-line{display:block; margin-top:6px; font-size:.7rem; color:var(--ink-3);}
+
+#search{
+  width:100%; padding:7px 9px;
+  border-radius:8px; border:1px solid var(--line);
+  background:var(--surface); color:var(--ink);
+  font-size:.8rem; font-family:inherit; outline:none;
+}
+#search::placeholder{color:var(--ink-3);}
+#search:focus{border-color:var(--accent); box-shadow:0 0 0 3px var(--accent-soft);}
+
+.chip-nav{display:flex; flex-direction:column; gap:4px;}
+.chip{
+  font-size:.78rem; font-weight:500; text-align:left;
+  padding:5px 10px; border-radius:7px;
+  border:1px solid var(--line);
+  background:var(--surface); color:var(--ink-2);
+  cursor:pointer; font-family:inherit;
+}
+.chip:hover{border-color:var(--accent); color:var(--ink);}
+.chip:focus-visible{outline:2px solid var(--accent); outline-offset:2px;}
+
+footer{margin-top:auto; color:var(--ink-3); font-size:.72rem;}
+footer p{margin:0 0 8px;}
+footer strong{color:var(--ink-2); font-weight:600;}
+
+/* ---------- 內容 ---------- */
+main{padding:10px; columns:390px; column-gap:10px;}
+section.cat{
+  break-inside:avoid; margin:0 0 10px;
+  background:var(--surface);
+  border:1px solid var(--line); border-radius:10px;
+  overflow:hidden; scroll-margin-top:10px;
+}
+.cat-head{
+  display:flex; align-items:center; gap:8px;
+  padding:6px 10px; margin:0;
+  font-size:.86rem; font-weight:600;
+  border-bottom:1px solid var(--line-soft);
+  background:var(--surface-2);
+}
+.cat-head::before{content:""; width:8px; height:8px; border-radius:50%; background:var(--accent);}
+
+table{width:100%; border-collapse:collapse; table-layout:fixed;}
+th, td{
+  padding:5px 8px; text-align:left; vertical-align:top;
+  border-bottom:1px solid var(--line-soft);
+  font-size:.78rem; overflow-wrap:anywhere;
+}
+tbody tr:last-child > *{border-bottom:none;}
+tbody tr:hover{background:var(--surface-2);}
+thead th{font-size:.7rem; font-weight:600; color:var(--ink-3); padding-top:4px; padding-bottom:4px;}
+thead th:first-child{width:29%;}
+thead th:nth-child(2){width:33%;}
+tbody th{font-weight:500;}
+td{color:var(--ink-2);}
+kbd{
+  -webkit-box-decoration-break:clone; box-decoration-break:clone;
+  font-family:"IBM Plex Mono",Consolas,Menlo,monospace; font-size:.72rem;
+  color:var(--ink); background:var(--paper);
+  border:1px solid var(--line); border-bottom-width:2px;
+  padding:0 5px; border-radius:5px;
+  line-height:1.75;
+}
+
+.empty-state{display:none; margin:40px 10px; text-align:center; color:var(--ink-3); font-size:.9rem;}
+
+@media (max-width:640px){
+  .layout{display:block;}
+  .side{position:static; height:auto; border-right:none; border-bottom:1px solid var(--line);}
+  .chip-nav{flex-direction:row; flex-wrap:wrap;}
+  footer{margin-top:0;}
+}
+</style>
+</head>
+<body>
+
+<div class="layout">
+<aside class="side">
+  <header>
+    <span class="glyph">⌨</span>
+    <h1>Windows 和 Mac 常用的快速鍵</h1>
+    <p class="brand-sub">兩個系統的常用按鍵對照</p>
+    <span class="stat-line" id="stat-line"></span>
+  </header>
+
+  <input id="search" type="text" placeholder="搜尋功能或按鍵…" autocomplete="off" aria-label="搜尋功能或按鍵">
+  <nav class="chip-nav" id="chip-nav"></nav>
+
+  <footer>
+    <p>移動游標時加按 <kbd>Shift</kbd>，就會變成選取文字。</p>
+    <p><strong>最省時間的三個</strong><br>
+      <kbd>Win + V</kbd> 剪貼簿歷史<br>
+      <kbd>Win + Shift + S</kbd> 框選截圖<br>
+      <kbd>Ctrl + Shift + T</kbd> 救回分頁</p>
+  </footer>
+</aside>
+
+<div class="content">
+<main>
+
+<section class="cat" id="edit">
+  <h2 class="cat-head">編輯文字</h2>
+  <table>
+    <thead><tr><th scope="col">功能</th><th scope="col">Windows</th><th scope="col">Mac</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">複製／剪下／貼上</th><td><kbd>Ctrl + C／X／V</kbd></td><td><kbd>⌘ + C／X／V</kbd></td></tr>
+      <tr><th scope="row">貼上純文字（多數程式）</th><td><kbd>Ctrl + Shift + V</kbd></td><td><kbd>⌘ + Shift + V</kbd> 或 <kbd>⌘ + Option + Shift + V</kbd></td></tr>
+      <tr><th scope="row">復原／重做</th><td><kbd>Ctrl + Z／Y</kbd></td><td><kbd>⌘ + Z</kbd>／<kbd>⌘ + Shift + Z</kbd></td></tr>
+      <tr><th scope="row">全選</th><td><kbd>Ctrl + A</kbd></td><td><kbd>⌘ + A</kbd></td></tr>
+      <tr><th scope="row">尋找</th><td><kbd>Ctrl + F</kbd></td><td><kbd>⌘ + F</kbd></td></tr>
+      <tr><th scope="row">儲存</th><td><kbd>Ctrl + S</kbd></td><td><kbd>⌘ + S</kbd></td></tr>
+      <tr><th scope="row">跳到行首／行尾</th><td><kbd>Home</kbd>／<kbd>End</kbd></td><td><kbd>⌘ + ←／→</kbd></td></tr>
+      <tr><th scope="row">逐字（詞）移動</th><td><kbd>Ctrl + ←／→</kbd></td><td><kbd>Option + ←／→</kbd></td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section class="cat" id="system">
+  <h2 class="cat-head">視窗與系統</h2>
+  <table>
+    <thead><tr><th scope="col">功能</th><th scope="col">Windows</th><th scope="col">Mac</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">切換程式</th><td><kbd>Alt + Tab</kbd></td><td><kbd>⌘ + Tab</kbd></td></tr>
+      <tr><th scope="row">關閉視窗</th><td><kbd>Alt + F4</kbd></td><td><kbd>⌘ + W</kbd>（結束程式用 <kbd>⌘ + Q</kbd>）</td></tr>
+      <tr><th scope="row">顯示桌面</th><td><kbd>Win + D</kbd></td><td><kbd>F11</kbd> 或 <kbd>Fn + F11</kbd></td></tr>
+      <tr><th scope="row">視窗靠左／右半邊</th><td><kbd>Win + ←／→</kbd></td><td><kbd>Fn + Control + ←／→</kbd>（macOS 15 以上）</td></tr>
+      <tr><th scope="row">搜尋</th><td><kbd>Win + S</kbd></td><td><kbd>⌘ + 空白鍵</kbd></td></tr>
+      <tr><th scope="row">開啟檔案管理</th><td><kbd>Win + E</kbd></td><td><kbd>⌘ + Option + 空白鍵</kbd></td></tr>
+      <tr><th scope="row">鎖定螢幕</th><td><kbd>Win + L</kbd></td><td><kbd>Control + ⌘ + Q</kbd></td></tr>
+      <tr><th scope="row">強制結束程式</th><td><kbd>Ctrl + Shift + Esc</kbd>（工作管理員）</td><td><kbd>⌘ + Option + Esc</kbd></td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section class="cat" id="capture">
+  <h2 class="cat-head">截圖與輸入</h2>
+  <table>
+    <thead><tr><th scope="col">功能</th><th scope="col">Windows</th><th scope="col">Mac</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">框選截圖</th><td><kbd>Win + Shift + S</kbd></td><td><kbd>⌘ + Shift + 4</kbd></td></tr>
+      <tr><th scope="row">全螢幕截圖存檔</th><td><kbd>Win + PrtSc</kbd></td><td><kbd>⌘ + Shift + 3</kbd></td></tr>
+      <tr><th scope="row">剪貼簿歷史</th><td><kbd>Win + V</kbd>（首次需啟用）</td><td>macOS 26 起可從 Spotlight 開啟</td></tr>
+      <tr><th scope="row">表情符號</th><td><kbd>Win + .</kbd></td><td><kbd>Control + ⌘ + 空白鍵</kbd></td></tr>
+      <tr><th scope="row">切換輸入法</th><td><kbd>Win + 空白鍵</kbd></td><td><kbd>Control + 空白鍵</kbd></td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section class="cat" id="browser">
+  <h2 class="cat-head">瀏覽器</h2>
+  <table>
+    <thead><tr><th scope="col">功能</th><th scope="col">Windows</th><th scope="col">Mac</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">新分頁／關閉分頁</th><td><kbd>Ctrl + T／W</kbd></td><td><kbd>⌘ + T／W</kbd></td></tr>
+      <tr><th scope="row">重開剛關閉的分頁</th><td><kbd>Ctrl + Shift + T</kbd></td><td><kbd>⌘ + Shift + T</kbd></td></tr>
+      <tr><th scope="row">切換下一個分頁</th><td><kbd>Ctrl + Tab</kbd></td><td><kbd>Control + Tab</kbd></td></tr>
+      <tr><th scope="row">跳到網址列</th><td><kbd>Ctrl + L</kbd></td><td><kbd>⌘ + L</kbd></td></tr>
+      <tr><th scope="row">強制重新整理</th><td><kbd>Ctrl + F5</kbd></td><td><kbd>⌘ + Shift + R</kbd>（Chrome）</td></tr>
+      <tr><th scope="row">開發人員工具</th><td><kbd>F12</kbd></td><td><kbd>⌘ + Option + I</kbd></td></tr>
+    </tbody>
+  </table>
+</section>
+
+</main>
+<p class="empty-state" id="empty-state">沒有符合「<span id="empty-term"></span>」的快速鍵。</p>
+</div>
+</div>
+
+<script>
+const sections = document.querySelectorAll('section.cat');
+const chipNav = document.getElementById('chip-nav');
+const searchInput = document.getElementById('search');
+
+sections.forEach(section => {
+  const chip = document.createElement('button');
+  chip.className = 'chip';
+  chip.textContent = section.querySelector('h2').textContent;
+  chip.addEventListener('click', () => {
+    section.scrollIntoView({behavior:'smooth', block:'start'});
+  });
+  chipNav.appendChild(chip);
+});
+
+document.getElementById('stat-line').textContent =
+  document.querySelectorAll('tbody tr').length + ' 組快速鍵 · ' + sections.length + ' 個分類';
+
+// "ctrl+c" should match "Ctrl + C", so ignore spaces on both sides
+const normalize = text => text.toLowerCase().replace(/\s+/g, '');
+
+searchInput.addEventListener('input', () => {
+  const term = normalize(searchInput.value);
+  let total = 0;
+  sections.forEach(section => {
+    let visible = 0;
+    section.querySelectorAll('tbody tr').forEach(row => {
+      const match = !term || normalize(row.textContent).includes(term);
+      row.style.display = match ? '' : 'none';
+      if (match) visible++;
+    });
+    section.style.display = visible ? '' : 'none';
+    total += visible;
+  });
+  document.getElementById('empty-state').style.display = total ? 'none' : 'block';
+  document.getElementById('empty-term').textContent = searchInput.value.trim();
+});
+</script>
+</body>
+</html>
